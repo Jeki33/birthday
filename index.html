@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Selamat Ulang Tahun!</title>
+    <!-- Google Fonts for beautiful typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Open+Sans:wght@400;700&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* CSS Variables for easy theme management */
+        :root {
+            --primary-pink: #ff69b4; /* Hot Pink */
+            --secondary-pink: #ff4d94; /* Slightly darker pink */
+            --light-bg: #fce4ec; /* Very light pink for initial background */
+            --dark-bg: #1a1a1a; /* Near black for message background */
+            --card-bg: #ffffff; /* White for cards */
+            --text-dark: #333; /* Dark grey for text */
+            --text-light: #f0f0f0; /* Light grey for text on dark background */
+            /* New gradient colors for boxes */
+            --box-gradient-start: #FF9A9E; /* Light pink */
+            --box-gradient-mid: #c4d1fa; /* Light orange */
+            --box-gradient-end: #FBC2EB; /* Light peach */
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Open Sans', sans-serif;
+            overflow: hidden; /* Prevent scroll during transitions */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: var(--light-bg); /* Default light background */
+            transition: background-color 1s ease-in-out;
+            position: relative; /* For rain effect positioning */
+        }
+
+        .background-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--light-bg); /* Initial background */
+            transition: background-color 1s ease-in-out, background-image 1s ease-in-out;
+            background-size: cover;
+            background-position: center;
+            z-index: -1;
+        }
+
+        .background-dark {
+            background-color: var(--dark-bg);
+        }
+
+        .background-birthday {
+            background-image: url('/images/birthday-flowers-pattern.png');
+            background-color: #ffe0f0; /* Fallback color for birthday theme */
+        }
+
+        .container {
+            position: relative;
+            z-index: 10;
+            padding: 20px;
+            text-align: center;
+            max-width: 600px;
+            width: 90%;
+            box-sizing: border-box;
+            display: flex; /* Use flexbox to center content */
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh; /* Ensure container takes full height for centering */
+        }
+
+        /* General styles for interactive elements */
+        .interactive-element {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease-in-out, transform 0.6s ease-in-out;
+            pointer-events: none; /* Disable interaction when hidden */
+            position: absolute; /* Position absolutely to stack them */
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%) translateY(20px); /* Centered and slightly off-screen */
+            width: 100%;
+            max-width: 500px;
+            box-sizing: border-box;
+        }
+
+        .interactive-element.active {
+            opacity: 1;
+            transform: translate(-50%, -50%) translateY(0); /* Slide into view */
+            pointer-events: auto; /* Enable interaction when active */
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        h1 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 2.5em;
+            color: var(--text-dark);
+            margin-bottom: 20px;
+            letter-spacing: -0.5px;
+        }
+
+        input[type="text"] {
+            width: calc(100% - 20px);
+            padding: 14px 15px;
+            margin-bottom: 25px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 1.1em;
+            color: var(--text-dark);
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: var(--primary-pink);
+            box-shadow: 0 0 0 3px rgba(255, 105, 180, 0.2);
+        }
+
+        button {
+            background: linear-gradient(45deg, var(--primary-pink), var(--secondary-pink));
+            color: white;
+            padding: 14px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 0 10px;
+            box-shadow: 0 5px 15px rgba(255, 105, 180, 0.3);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        button:hover {
+            background: linear-gradient(45deg, var(--secondary-pink), var(--primary-pink));
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(255, 105, 180, 0.4);
+        }
+
+        button.outline {
+            background: transparent;
+            border: 2px solid var(--primary-pink);
+            color: var(--primary-pink);
+            box-shadow: none;
+        }
+
+        button.outline:hover {
+            background-color: var(--primary-pink);
+            color: white;
+            box-shadow: 0 5px 15px rgba(255, 105, 180, 0.3);
+        }
+
+        .flex-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .message-text {
+            color: var(--text-light);
+            font-family: 'Great Vibes', cursive;
+            font-size: 4em; /* Increased font size for impact */
+            line-height: 1.2;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.7); /* Stronger shadow for readability */
+            margin: 0 auto; /* Center the text */
+            max-width: 90%;
+        }
+
+        .boxes-container {
+            display: flex;
+            flex-wrap: nowrap; /* Prevent wrapping on desktop */
+            justify-content: center;
+            gap: 25px;
+            padding: 0 20px; /* Add padding for scrollable content */
+        }
+
+        .box {
+            background: linear-gradient(135deg, var(--box-gradient-start), var(--box-gradient-mid), var(--box-gradient-end)); /* Mixed color gradient */
+            padding: 30px;
+            border-radius: 25px; /* More rectangular with rounded corners */
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            min-width: 200px; /* Fixed width for boxes */
+            flex-shrink: 0; /* Prevent shrinking on mobile scroll */
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease; /* Removed border-radius from transition for consistent shape */
+            text-decoration: none; /* Remove underline for links */
+            color: var(--text-dark);
+            position: relative; /* For pseudo-elements positioning */
+            overflow: hidden; /* Hide parts of pseudo-elements that go outside */
+        }
+
+        /* Top border animation (kept for general decoration) */
+        .box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, var(--primary-pink), var(--accent-purple));
+            transform: translateY(-100%); /* Start off-screen above */
+            transition: transform 0.3s ease-out;
+            z-index: 2;
+        }
+
+        .box:hover::before {
+            transform: translateY(0); /* Slide down on hover */
+        }
+
+        .box:hover {
+            transform: translateY(-10px); /* Lift effect on hover */
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            /* No change to border-radius on hover for a more "persegi" feel */
+        }
+
+        .box .emoji {
+            font-size: 4em; /* Large emoji size */
+            margin-bottom: 10px;
+            line-height: 1; /* Prevent extra space */
+            display: block; /* Ensure emoji is on its own line */
+        }
+
+        .box h2 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.5em; /* Smaller text for title */
+            color: var(--text-dark); /* Changed to dark text for better contrast on light gradient */
+            margin-bottom: 5px;
+            letter-spacing: -0.5px;
+        }
+
+        .box p {
+            font-size: 1em;
+            color: #666;
+        }
+
+        /* Typing effect cursor */
+        .typing-cursor {
+            display: inline-block;
+            width: 3px;
+            height: 1.2em;
+            background-color: white; /* White cursor on dark background */
+            margin-left: 2px;
+            animation: blink 0.7s infinite;
+            vertical-align: middle;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        /* Rain effect */
+        .rain-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none; /* Allow clicks to pass through */
+            overflow: hidden; /* Contain falling elements */
+            z-index: 5; /* Below content, above background */
+        }
+
+        .falling-item {
+            position: absolute;
+            font-size: 2em; /* Size of falling emojis */
+            opacity: 0;
+            animation: fall linear infinite;
+            will-change: transform, opacity; /* Optimize animation */
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(-100px) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2em;
+            }
+            .message-text {
+                font-size: 2.8em;
+            }
+            /* Ensure cards and message text remain centered and responsive */
+            .interactive-element {
+                width: calc(100% - 40px); /* Adjust width for padding on small screens */
+                max-width: none; /* Remove max-width constraint */
+            }
+            .flex-buttons {
+                flex-direction: column;
+                gap: 15px;
+            }
+            button {
+                width: 100%;
+                margin: 0;
+            }
+            .boxes-container {
+                overflow-x: auto; /* Enable horizontal scrolling */
+                justify-content: flex-start; /* Align items to start for scrolling */
+                padding-bottom: 15px; /* Space for scrollbar */
+                -webkit-overflow-scrolling: touch; /* Smooth scrolling on iOS */
+                max-width: 100%; /* Allow full width for scrolling */
+                /* transform is already set for centering */
+            }
+            .box {
+                min-width: 180px; /* Ensure boxes don't shrink too much */
+                margin-right: 15px; /* Add some space between boxes for scrolling */
+            }
+            .box:last-child {
+                margin-right: 0; /* No margin on the last box */
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="backgroundOverlay" class="background-overlay"></div>
+    <div id="rainContainer" class="rain-container"></div>
+
+    <div class="container">
+        <div id="inputCard" class="card interactive-element">
+            <h1>Masukkan Nama Anda</h1>
+            <input type="text" id="nameInput" placeholder="Nama Anda">
+            <button id="submitNameBtn">Lanjut</button>
+        </div>
+
+        <div id="confirmCard" class="card interactive-element">
+            <h1 id="confirmMessage"></h1>
+            <div class="flex-buttons">
+                <button id="yesBtn">Yes</button>
+                <button id="noBtn" class="outline">No</button>
+            </div>
+        </div>
+
+        <div id="messageDisplay" class="message-text interactive-element"></div>
+
+        <div id="boxesContainer" class="boxes-container interactive-element">
+            <a href="letter/index.html" class="box">
+                <span class="emoji">💌</span>
+                <h2>Letter</h2>
+                <p>Buka surat spesial ini!</p>
+            </a>
+            <a href="photo/index.html" class="box">
+                <span class="emoji">📸</span>
+                <h2>Photo</h2>
+                <p>Lihat kenangan indah!</p>
+            </a>
+            <a href="cake/index.html" class="box">
+                <span class="emoji">🎂</span>
+                <h2>Cake</h2>
+                <p>Rayakan dengan kue!</p>
+            </a>
+        </div>
+    </div>
+
+    <script>
+        const backgroundOverlay = document.getElementById('backgroundOverlay');
+        const inputCard = document.getElementById('inputCard');
+        const nameInput = document.getElementById('nameInput');
+        const submitNameBtn = document.getElementById('submitNameBtn');
+        const confirmCard = document.getElementById('confirmCard');
+        const confirmMessage = document.getElementById('confirmMessage');
+        const yesBtn = document.getElementById('yesBtn');
+        const noBtn = document.getElementById('noBtn');
+        const messageDisplay = document.getElementById('messageDisplay');
+        const boxesContainer = document.getElementById('boxesContainer');
+        const rainContainer = document.getElementById('rainContainer');
+
+        let userName = '';
+        let currentStep = 'input'; // 'input', 'confirm', 'message', 'boxes'
+        let rainInterval;
+
+        // Function for typing effect
+        function typeWriter(element, text, speed = 50) {
+            let i = 0;
+            element.innerHTML = ''; // Clear content before typing
+            const cursor = document.createElement('span');
+            cursor.className = 'typing-cursor';
+            element.appendChild(cursor); // Add cursor
+
+            return new Promise(resolve => {
+                function type() {
+                    if (i < text.length) {
+                        element.insertBefore(document.createTextNode(text.charAt(i)), cursor);
+                        i++;
+                        setTimeout(type, speed);
+                    } else {
+                        cursor.remove(); // Remove cursor after typing is complete
+                        resolve();
+                    }
+                }
+                type();
+            });
+        }
+
+        // Rain effect functions
+        const fallingEmojis = ['🌸', '🎂', '🌼', '🍰', '🎉', '🎈'];
+
+        function createFallingItem() {
+            const item = document.createElement('div');
+            item.className = 'falling-item';
+            item.textContent = fallingEmojis[Math.floor(Math.random() * fallingEmojis.length)];
+            item.style.left = `${Math.random() * 100}vw`;
+            item.style.animationDuration = `${Math.random() * 3 + 5}s`; // 5-8 seconds
+            item.style.animationDelay = `${Math.random() * 2}s`; // Stagger start times
+            rainContainer.appendChild(item);
+
+            // Remove item after animation to prevent DOM bloat
+            item.addEventListener('animationend', () => {
+                item.remove();
+            });
+        }
+
+        function startRain() {
+            if (!rainInterval) {
+                rainInterval = setInterval(createFallingItem, 300); // Create a new item every 300ms
+            }
+        }
+
+        function stopRain() {
+            if (rainInterval) {
+                clearInterval(rainInterval);
+                rainInterval = null;
+                // Optionally remove all existing falling items
+                rainContainer.innerHTML = '';
+            }
+        }
+
+        // Function to manage active element visibility
+        function setActiveElement(elementToShow) {
+            const elements = [inputCard, confirmCard, messageDisplay, boxesContainer];
+            elements.forEach(el => {
+                if (el === elementToShow) {
+                    el.classList.add('active');
+                } else {
+                    el.classList.remove('active');
+                }
+            });
+        }
+
+        async function updateUI() {
+            // Rain should always be active, so no stopRain() here
+            // stopRain(); // Removed this line
+
+            // Reset background classes
+            backgroundOverlay.classList.remove('background-dark', 'background-birthday');
+
+            if (currentStep === 'input') {
+                setActiveElement(inputCard);
+                backgroundOverlay.classList.remove('background-dark', 'background-birthday'); // Ensure default
+            } else if (currentStep === 'confirm') {
+                setActiveElement(confirmCard);
+                // Start typing effect for the confirmation message
+                await typeWriter(confirmMessage, `Hai ${userName}, penasaran gak isinya apa? 😁`);
+            } else if (currentStep === 'message') {
+                setActiveElement(messageDisplay);
+                backgroundOverlay.classList.add('background-dark'); // Dark background
+                // Start typing effect for the main message
+                await typeWriter(messageDisplay, `Selamat ulang tahun ya ${userName} 🎉, Yokk mari lihat apa isinyaa`);
+                
+                // Transition to boxes after message display
+                setTimeout(() => {
+                    currentStep = 'boxes';
+                    updateUI(); // Re-render for boxes step
+                }, 3000); // Display message for 3 seconds after typing completes
+            } else if (currentStep === 'boxes') {
+                setActiveElement(boxesContainer);
+                backgroundOverlay.classList.add('background-birthday'); // Birthday theme background
+                // startRain(); // Removed this line, as it's called once at init
+            }
+        }
+
+        // Event Listeners
+        submitNameBtn.addEventListener('click', () => {
+            userName = nameInput.value.trim();
+            if (userName) {
+                currentStep = 'confirm';
+                updateUI();
+            } else {
+                alert('Mohon masukkan nama Anda!');
+            }
+        });
+
+        nameInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                submitNameBtn.click();
+            }
+        });
+
+        yesBtn.addEventListener('click', () => {
+            currentStep = 'message';
+            updateUI();
+        });
+
+        noBtn.addEventListener('click', () => {
+            noBtn.style.display = 'none'; // Hide the 'No' button
+        });
+
+        // Initial UI setup when the page loads
+        startRain(); // Start rain effect immediately
+        updateUI(); // Render initial step
+    </script>
+</body>
+</html>
